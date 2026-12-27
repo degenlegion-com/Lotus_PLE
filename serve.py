@@ -69,6 +69,15 @@ async def handle_session(ws: ServerConnection) -> None:
         done, _ = await asyncio.wait((reader_task, run_task), return_when=asyncio.FIRST_COMPLETED)
         if reader_task in done:
             await reader_task
+            if harness.cancelled:
+                # Acknowledge the evaluator timeout without approving a result.
+                run_task.cancel()
+                await ws.send(json.dumps({
+                    "type": "done", "session": init_msg.get("session"),
+                    "final_message": "Cancelled. Work is incomplete and unverified.",
+                    "cancelled": True, "authorized_to_execute": False,
+                }))
+                return
             await ws.send(json.dumps({"type": "error", "message": "Task interrupted before verification."}))
             return
         summary = await run_task
