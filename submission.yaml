@@ -1,0 +1,12 @@
+# Physical-Engineering's Last Exam (PLE) Submission Manifest
+# Built by Wijittra Lotus Engineering (Wijittra's Lotus Deterministic Harness)
+# Compatible with google-research/ple (uv run python -m kit check)
+# Note: {src} expands to /opt/harness/src; only /opt/harness persists after build.
+
+name: lotus-ple-harness
+model_api: google-cloud/gemini-3.8-flash
+install: >-
+  uv venv --python 3.12 /opt/harness/venv && uv pip install --python /opt/harness/venv/bin/python -r {src}/requirements.txt
+serve: /opt/harness/venv/bin/python {src}/serve.py
+env:
+  LOG_LEVEL: "info"
